@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, type-check, test, build
+    runs-on: ubuntu-latest
+    env:
+      # Tests create their own temp SQLite files; this only satisfies config loading.
+      TURSO_DATABASE_URL: file:../../ci.db
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run lint typecheck test build
+
+  migrate-preview:
+    name: Migrate preview database
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_PREVIEW_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_PREVIEW_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: drizzle-kit migrate (commute-preview)
+        if: env.TURSO_DATABASE_URL != ''
+        run: pnpm --filter @cc/db migrate
+      - name: Skip (secrets not configured)
+        if: env.TURSO_DATABASE_URL == ''
+        run: echo "::warning::TURSO_PREVIEW_DATABASE_URL is not set; preview migrations skipped."
+
+  migrate-production:
+    name: Migrate production database
+    needs: migrate-preview
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production # add required reviewers on this environment in GitHub to gate it
+    env:
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_PROD_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_PROD_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: drizzle-kit migrate (commute-prod)
+        if: env.TURSO_DATABASE_URL != ''
+        run: pnpm --filter @cc/db migrate
