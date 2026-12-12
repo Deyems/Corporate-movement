@@ -3,7 +3,7 @@
 - Date: 2026-12-12
 - Phase: 1 (Foundations)
 - Environment: local (macOS, Node 22.17.0), SQLite file database
-- Preview URL: none yet. Vercel projects not linked (see docs/deploy.md)
+- Preview URL: none yet. Vercel projects not linked (see docs/DEVELOPER_GUIDE.md §8)
 
 ## Automated
 

@@ -312,7 +312,7 @@ Each phase lists **Build**, **Test** (automated, run in CI) and **Done when** (m
 - [x] Monorepo with `apps/web`, `apps/api`, `packages/db`, `packages/shared`.
 - [x] Drizzle client in `packages/db`; first migration (`users`, `audit_events`, `outbox`, `idempotency_keys`).
 - [x] `GET /v1/health` returns DB status and git SHA.
-- [ ] Two Vercel projects (`web`, `api`) linked to the repo; env vars per environment; `/api/*` rewrite working. *(configs in repo and rewrite verified locally; linking needs the owner's account: see `docs/deploy.md`)*
+- [ ] Two Vercel projects (`web`, `api`) linked to the repo; env vars per environment; `/api/*` rewrite working. *(configs in repo and rewrite verified locally; linking needs the owner's account: see `docs/DEVELOPER_GUIDE.md` §8)*
 - [x] GitHub Actions: lint, type-check, unit tests, `drizzle-kit migrate` against the preview DB.
 - [x] Sentry in both apps; request-ID middleware; structured JSON logs.
 

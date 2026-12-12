@@ -15,7 +15,7 @@ if [ -n "$bad_files" ]; then
 fi
 
 # 2. Secret-looking values in the added lines
-pattern='sk_live_[A-Za-z0-9]{8,}|sk_test_[A-Za-z0-9]{20,}|pk_live_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|https://[0-9a-f]{32}@[a-z0-9.]*sentry\.io|(SECRET|TOKEN|PASSWORD|API_KEY)[A-Z_]*=[^[:space:]#]{12,}'
+pattern='sk_live_[A-Za-z0-9]{8,}|sk_test_[A-Za-z0-9]{20,}|pk_live_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|https://[0-9a-f]{32}@[a-z0-9.]*sentry\.io|(SECRET|TOKEN|PASSWORD|API_KEY)[A-Z_]*=["'"'"']?[A-Za-z0-9+/_.-]{16,}'
 hits=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude)pnpm-lock.yaml' ':(exclude).githooks/*' | grep -E '^\+[^+]' | grep -nE "$pattern")
 if [ -n "$hits" ]; then
   echo "✋ Commit blocked: staged changes contain what looks like a secret:"

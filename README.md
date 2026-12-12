@@ -1,49 +1,37 @@
 # Corporate Commute
 
 Web-first pilot: Next.js web app + NestJS API on Vercel, Turso (SQLite) via Drizzle.
-Read [docs/SPEC.md](docs/SPEC.md) (what to build) and [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) (how, phase by phase).
 
-| Path | What |
-|---|---|
-| `apps/web` | Next.js (App Router, Tailwind): passenger, driver and admin areas |
-| `apps/api` | NestJS: all business rules; the only writer to the database. Routes under `/v1` |
-| `packages/db` | Drizzle schema, migrations, client, test-database helper |
-| `packages/shared` | Zod schemas and contracts, enums, IDs, money helpers (integer kobo) |
-| `docs/` | Spec, build plan, deployment runbook, decisions, test-run logs |
+**Start here: [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md).** How the system fits together and
+how to run, test and deploy it. Kept up to date with every change.
 
-## Local development
+| Doc | What |
+| --- | --- |
+| [docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) | Architecture, request flow, local setup, environment variables, migrations, testing, CI, deployment, troubleshooting |
+| [docs/SPEC.md](docs/SPEC.md) | Product specification: what to build (requirement IDs) |
+| [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | Phase-by-phase plan, with what is done |
+| [docs/decisions/](docs/decisions/README.md) | Decision register D01–D13 |
+| [docs/test-runs/](docs/test-runs/) | Verification logs per phase |
+
+## Quick start
 
 Requires Node 22.12+ (`nvm use` reads `.nvmrc`) and pnpm 10.
 
 ```bash
 nvm use
 pnpm install
-cp .env.example .env        # then fill SESSION_SECRET, JOBS_SECRET
+cp .env.example .env        # then fill SESSION_SECRET and JOBS_SECRET
 pnpm db:migrate             # creates ./local.db and applies migrations
-pnpm dev                    # web on :3000, API on :4000
+pnpm dev                    # web on http://localhost:3000, API on http://localhost:4000
 ```
 
-- Web: http://localhost:3000. The landing page shows live API and DB status.
-- API: http://localhost:4000/v1/health, or through the web app at http://localhost:3000/api/v1/health.
-
-If port 3000 is busy, run the web app on another port with `pnpm --filter @cc/web exec next dev --port 3100`.
-
-## Everyday commands
+The landing page at http://localhost:3000 shows live API and database status.
+If port 3000 is taken, run `WEB_PORT=3004 pnpm dev`.
 
 | Command | Does |
-|---|---|
-| `pnpm check` | lint + type-check + tests across the repo (what CI runs, plus build) |
-| `pnpm test` | all tests (Vitest; each test run uses a fresh temp SQLite file) |
-| `pnpm build` | production builds of every package |
-| `pnpm db:generate` | new migration from schema changes in `packages/db/src/schema` |
-| `pnpm db:migrate` | apply migrations to `TURSO_DATABASE_URL` |
-| `pnpm db:studio` | browse the database |
-
-## Conventions
-
-IDs are ULIDs; money is integer kobo plus currency; times are UTC epoch ms, shown in Africa/Lagos.
-Database access goes only through the API's repositories. Every state change bumps `version` and
-writes audit and outbox rows in the same transaction. Never edit an applied migration: add a new one.
-See BUILD_PLAN §1 for the full list.
-
-Deploying: [docs/deploy.md](docs/deploy.md).
+| --- | --- |
+| `pnpm dev` | Run everything with live reload |
+| `pnpm check` | Lint + type-check + tests (run before pushing) |
+| `pnpm test` | All tests; each uses a fresh temporary SQLite file |
+| `pnpm build` | Production builds of every package |
+| `pnpm db:generate` / `pnpm db:migrate` | New migration from schema changes / apply migrations |
