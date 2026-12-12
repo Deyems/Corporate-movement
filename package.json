@@ -15,7 +15,8 @@
     "check": "turbo run lint typecheck test",
     "db:generate": "pnpm --filter @cc/db generate",
     "db:migrate": "pnpm --filter @cc/db migrate",
-    "db:studio": "pnpm --filter @cc/db studio"
+    "db:studio": "pnpm --filter @cc/db studio",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

@@ -7,13 +7,51 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# local env and databases: never commit
+# ── Sensitive: never commit (these rules apply in EVERY folder, e.g. apps/web/.env) ──
+# Environment files (the template .env.example is the only exception)
 .env
 .env.*
 !.env.example
+
+# Local databases and backups (can hold personal data)
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+backups/
+
+# Keys, certificates and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*credentials*.json
+*service-account*.json
+.npmrc
+
+# A place for anything private you want to keep next to the code
+private/
+secrets/
+*.secret
+*.local
+
+# Personal data exports and uploaded evidence used while testing
+exports/
+uploads/
+*.csv
+
+# Logs (may contain request data)
+*.log
+logs/
+
+# Claude Code personal settings
+.claude/settings.local.json
 
 .DS_Store

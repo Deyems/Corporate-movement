@@ -1,0 +1,32 @@
+#!/bin/sh
+# Blocks commits that include sensitive files or secret-looking values.
+# Enabled by `pnpm install` (root "prepare" script sets core.hooksPath to .githooks).
+
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+# 1. Sensitive file names (even if someone used `git add -f`)
+bad_files=$(printf '%s\n' "$staged" | grep -E '(^|/)\.env($|\.)|\.(db|sqlite3?|pem|key|p12|pfx|jks|keystore|dump)$|(^|/)id_(rsa|ed25519)|credentials.*\.json$|service-account.*\.json$|(^|/)(private|secrets)/' | grep -vE '(^|/)\.env\.example$')
+if [ -n "$bad_files" ]; then
+  echo "✋ Commit blocked: these files look sensitive and must not be committed:"
+  printf '   %s\n' $bad_files
+  fail=1
+fi
+
+# 2. Secret-looking values in the added lines
+pattern='sk_live_[A-Za-z0-9]{8,}|sk_test_[A-Za-z0-9]{20,}|pk_live_[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|eyJhbGciOi[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|https://[0-9a-f]{32}@[a-z0-9.]*sentry\.io|(SECRET|TOKEN|PASSWORD|API_KEY)[A-Z_]*=[^[:space:]#]{12,}'
+hits=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude)pnpm-lock.yaml' ':(exclude).githooks/*' | grep -E '^\+[^+]' | grep -nE "$pattern")
+if [ -n "$hits" ]; then
+  echo "✋ Commit blocked: staged changes contain what looks like a secret:"
+  printf '%s\n' "$hits" | cut -c1-120 | sed 's/^/   /'
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Move secrets into .env (ignored) and unstage the file with: git restore --staged <file>"
+  echo "If this is a false alarm and you are sure, commit with: git commit --no-verify"
+  exit 1
+fi
+exit 0
